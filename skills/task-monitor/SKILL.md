@@ -86,7 +86,7 @@ Do not wrap `taskd run` inside `bash(background: true)` as a workaround.
 When using Pi's native background runner instead of `taskd`:
 
 - Pass `background: true` and `timeout: 0` on `bash` so Pi's default timeout does not stop long-running jobs or external agents.
-- Rely on Pi's automatic completion notice. Never spawn `sleep` liveness probes.
+- Never spawn `sleep` liveness probes. Use `xdev` `jobs` (`wait` or `list`) to wait or inspect status. Do not promise an automatic update after returning to idle unless the running Pi build delivers idle completion wakeups.
 - Manage background jobs with the exact `xdev` call shape:
 
 ```json

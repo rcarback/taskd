@@ -67,7 +67,9 @@ func TestCallReachesARunningDaemon(t *testing.T) {
 	go func() { done <- d.Serve(ctx) }()
 	defer func() {
 		cancel()
-		<-done
+		if err := <-done; err != nil {
+			t.Errorf("Serve returned %v, want nil after cancellation", err)
+		}
 	}()
 
 	res, err := Call(root, proto.Request{Verb: proto.VerbStatus})
