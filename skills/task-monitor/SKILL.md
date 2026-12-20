@@ -41,6 +41,9 @@ A foreground `run` task is not registered with the daemon for `task_wait`.
 4. Continue independent work or yield the turn. Do not poll status, wait, or shell tools.
 5. When the event arrives, read `task_status` and the relevant log output before acting.
 
+Never spawn background `sleep N; ps ...` or `sleep N; tail ...` liveness probes.
+Delayed probes fire out of order after a job finishes or restarts, emit stale settlement notices, and corrupt status tracking.
+
 Keep the task ID, log location, and pending work in the project task tracker.
 A message saying that a task started is not proof that its waiter started.
 Check the background command launch result. Keep its error log available.
@@ -73,6 +76,24 @@ Use `task_status` to distinguish completion from an idle or elapsed event.
 
 Under Claude Code, notification delivery returns a background waiter instruction.
 The host sends an event when that command exits.
+
+### Pi
+
+Check the tool catalog for `mcp__taskd__task_start` first.
+When absent, tell the user to run `/mcp trust taskd` once.
+Do not wrap `taskd run` inside `bash(background: true)` as a workaround.
+
+When using Pi's native background runner instead of `taskd`:
+
+- Pass `background: true` and `timeout: 0` on `bash` so Pi's default timeout does not stop long-running jobs or external agents.
+- Rely on Pi's automatic completion notice. Never spawn `sleep` liveness probes.
+- Manage background jobs with the exact `xdev` call shape:
+
+```json
+xdev(action: "run", name: "jobs", args: {"action": "list" | "wait" | "cancel", "jobId": "..."})
+```
+
+### Generic hosts
 
 Generic hosts without a delivery adapter block until the condition fires.
 The response includes a `LONG-POLL` warning with the blocked duration.
